@@ -1,0 +1,23 @@
+{
+  "name": "patch-lantern",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@knolo/box": "0.1.2",
+    "@knolo/cli": "6.2.11",
+    "@knolo/core": "6.2.4",
+    "@knolo/mcp": "0.2.4"
+  },
+  "description": "Rehearse a guest DMX patch against a pinned house book",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "verify": "node src/run.js verify",
+    "record": "node src/run.js record",
+    "plan": "node src/run.js plan"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

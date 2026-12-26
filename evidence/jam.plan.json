@@ -1,0 +1,49 @@
+{
+  "status": "HOLD",
+  "issues": [
+    "U1 · Amber crosses hold 9–12",
+    "U1 · Amber and Blue share slot 13",
+    "U1 · Blue and Cove share slot 21"
+  ],
+  "blockers": [
+    {
+      "universe": 1,
+      "blockedAt": "Cove"
+    }
+  ],
+  "rows": [
+    {
+      "id": "Amber",
+      "universe": 1,
+      "mode": "halo-compact",
+      "start": 11,
+      "locked": false,
+      "width": 8
+    },
+    {
+      "id": "Blue",
+      "universe": 1,
+      "mode": "halo-pixel",
+      "start": 13,
+      "locked": false,
+      "width": 12
+    },
+    {
+      "id": "Cove",
+      "universe": 1,
+      "mode": "iris",
+      "start": 21,
+      "locked": true,
+      "width": 4
+    },
+    {
+      "id": "Dawn",
+      "universe": 2,
+      "mode": "halo-compact",
+      "start": 505,
+      "locked": false,
+      "width": 8
+    }
+  ],
+  "sheet": null
+}

@@ -1,0 +1,78 @@
+{
+  "status": "REPATCH",
+  "issues": [
+    "U1 · Amber crosses hold 9–12",
+    "U1 · Amber and Blue share slot 13",
+    "U2 · Dawn ends at 516 beyond slot 512"
+  ],
+  "rows": [
+    {
+      "id": "Amber",
+      "universe": 1,
+      "mode": "halo-compact",
+      "start": 11,
+      "locked": false,
+      "width": 8
+    },
+    {
+      "id": "Blue",
+      "universe": 1,
+      "mode": "iris",
+      "start": 13,
+      "locked": false,
+      "width": 4
+    },
+    {
+      "id": "Cove",
+      "universe": 1,
+      "mode": "iris",
+      "start": 25,
+      "locked": true,
+      "width": 4
+    },
+    {
+      "id": "Dawn",
+      "universe": 2,
+      "mode": "halo-pixel",
+      "start": 505,
+      "locked": false,
+      "width": 12
+    }
+  ],
+  "sheet": [
+    {
+      "id": "Amber",
+      "universe": 1,
+      "mode": "halo-compact",
+      "start": 1,
+      "locked": false,
+      "width": 8
+    },
+    {
+      "id": "Blue",
+      "universe": 1,
+      "mode": "iris",
+      "start": 13,
+      "locked": false,
+      "width": 4
+    },
+    {
+      "id": "Cove",
+      "universe": 1,
+      "mode": "iris",
+      "start": 25,
+      "locked": true,
+      "width": 4
+    },
+    {
+      "id": "Dawn",
+      "universe": 2,
+      "mode": "halo-pixel",
+      "start": 501,
+      "locked": false,
+      "width": 12
+    }
+  ],
+  "moves": 2,
+  "distance": 14
+}

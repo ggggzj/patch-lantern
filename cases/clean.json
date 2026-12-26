@@ -1,0 +1,30 @@
+[
+  {
+    "id": "Amber",
+    "universe": 1,
+    "mode": "halo-compact",
+    "start": 1,
+    "locked": false
+  },
+  {
+    "id": "Blue",
+    "universe": 1,
+    "mode": "iris",
+    "start": 13,
+    "locked": false
+  },
+  {
+    "id": "Cove",
+    "universe": 1,
+    "mode": "iris",
+    "start": 25,
+    "locked": true
+  },
+  {
+    "id": "Dawn",
+    "universe": 2,
+    "mode": "halo-compact",
+    "start": 505,
+    "locked": false
+  }
+]

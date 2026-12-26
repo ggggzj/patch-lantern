@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"
+    />
+    <title>Patch Lantern · Lighting desk</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #142839;
+        --line: #cbd3d4;
+        --muted: #4e6372;
+        --paper: #f4f6f4;
+        --mint: #97f2c2;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+      }
+      main,
+      header > div {
+        width: min(1130px, 94%);
+        margin: auto;
+      }
+      header {
+        background: #102536;
+        color: white;
+        padding: 24px 0 30px;
+      }
+      header > div,
+      .bar,
+      .metric,
+      .key {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header svg {
+        width: 112px;
+      }
+      h1 {
+        font-size: clamp(32px, 5vw, 52px);
+        line-height: 1.1;
+        margin: 10px 0;
+        letter-spacing: -2px;
+      }
+      h2 {
+        font-size: 19px;
+        margin: 0;
+        letter-spacing: -0.4px;
+      }
+      p {
+        margin: 5px 0;
+      }
+      header p {
+        color: #cfdae3;
+      }
+      small,
+      code,
+      .tag,
+      .track,
+      .metric strong {
+        font:
+          600 12px/1.5 ui-monospace,
+          monospace;
+        letter-spacing: 0.04em;
+      }
+      small {
+        color: var(--muted);
+      }
+      header small {
+        color: var(--mint);
+        letter-spacing: 0.17em;
+      }
+      nav {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+        padding: 20px 0;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+        padding: 7px 10px;
+        color: inherit;
+        border: 1px solid #bac6ca;
+        border-radius: 6px;
+        background: white;
+      }
+      button,
+      select,
+      input[type='checkbox'] {
+        cursor: pointer;
+      }
+      button:hover,
+      button[aria-pressed='true'] {
+        border-color: #142839;
+        background: #142839;
+        color: white;
+      }
+      button:focus-visible,
+      select:focus-visible,
+      input:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid #2877b7;
+        outline-offset: 2px;
+      }
+      .metric {
+        background: #ffdfae;
+        border-radius: 10px;
+        padding: 15px 20px;
+        margin-bottom: 16px;
+      }
+      .metric.good {
+        background: #b6ecd2;
+      }
+      .metric.hold {
+        background: #ffc0b8;
+      }
+      .metric strong {
+        font-size: 19px;
+      }
+      .metric span {
+        font-size: 15px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1.15fr 1fr;
+        gap: 16px;
+      }
+      section,
+      details {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: white;
+        padding: 20px;
+        min-width: 0;
+      }
+      .note {
+        font-size: 13px;
+        color: var(--muted);
+        margin: 6px 0 16px;
+      }
+      table {
+        border-collapse: collapse;
+        text-align: left;
+        width: 100%;
+        font-size: 14px;
+      }
+      td,
+      th {
+        border-bottom: 1px solid #dee4e6;
+        padding: 9px 4px;
+        white-space: nowrap;
+      }
+      th {
+        font-weight: 500;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      td:last-child {
+        text-align: center;
+      }
+      input[type='number'] {
+        width: 69px;
+      }
+      input[type='checkbox'] {
+        height: 18px;
+        width: 18px;
+        accent-color: var(--ink);
+        vertical-align: middle;
+      }
+      td select {
+        padding: 7px 5px;
+      }
+      td b {
+        border-left: 5px solid var(--c);
+        padding-left: 7px;
+      }
+      .table {
+        overflow: auto;
+        padding: 0 3px 6px;
+      }
+      .tag {
+        color: #146045;
+        background: #def6e9;
+        padding: 4px 6px;
+        border-radius: 4px;
+      }
+      .changed {
+        color: #993811;
+        background: #ffebd8;
+        font-weight: 700;
+      }
+      #issues {
+        font-size: 13px;
+        margin: 15px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+      #issues li {
+        padding: 5px 8px;
+        background: #fff3e2;
+        border-left: 3px solid #d77c23;
+        margin: 4px 0;
+      }
+      #map {
+        margin: 16px 0;
+      }
+      .key {
+        justify-content: start;
+        gap: 18px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .key span:before {
+        content: '';
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        background: var(--c);
+        margin-right: 6px;
+        vertical-align: middle;
+        border-radius: 2px;
+      }
+      .track {
+        display: grid;
+        grid-template-columns: 90px 1fr;
+        align-items: center;
+        gap: 4px;
+        margin-bottom: 4px;
+      }
+      .lane {
+        display: grid;
+        gap: 2px;
+        min-width: 0;
+      }
+      .cell {
+        height: 29px;
+        background: var(--c, #edf1f3);
+        display: grid;
+        place-items: center;
+        border-radius: 3px;
+        overflow: hidden;
+      }
+      .house {
+        background: repeating-linear-gradient(125deg, #d2dbdf 0 3px, #eef2f3 3px 6px);
+      }
+      .overlap {
+        background: #993443;
+        color: white;
+      }
+      .ruler {
+        font-size: 11px;
+        text-align: center;
+        color: var(--muted);
+      }
+      .unit {
+        margin-top: 16px;
+      }
+      code {
+        overflow-wrap: anywhere;
+        letter-spacing: 0;
+      }
+      summary {
+        font-weight: 600;
+        cursor: pointer;
+      }
+      details p {
+        font-size: 13px;
+      }
+      footer {
+        margin: 16px 0 32px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      @media (max-width: 965px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        header svg {
+          display: none;
+        }
+      }
+      @media (max-width: 570px) {
+        section,
+        details {
+          padding: 13px;
+        }
+        td,
+        th {
+          padding: 7px 2px;
+        }
+        td select,
+        input[type='number'] {
+          padding: 7px 2px;
+          font-size: 13px;
+        }
+        input[type='number'] {
+          width: 52px;
+        }
+        td select {
+          max-width: 87px;
+        }
+        .track {
+          grid-template-columns: 68px 1fr;
+          font-size: 11px;
+        }
+        .lane {
+          gap: 1px;
+        }
+        .cell {
+          font-size: 10px;
+        }
+        .ruler {
+          font-size: 9px;
+        }
+        nav button {
+          font-size: 13px;
+        }
+        .metric {
+          padding: 12px;
+        }
+        td b {
+          padding-left: 3px;
+          font-size: 13px;
+        }
+      }
+      @media print {
+        body {
+          background: white;
+        }
+        nav,
+        button,
+        header svg,
+        details {
+          display: none;
+        }
+        header {
+          background: white;
+          color: black;
+          padding: 5px 0;
+        }
+        header small,
+        header p {
+          color: #122;
+        }
+        section {
+          break-inside: avoid;
+        }
+        * {
+          print-color-adjust: exact;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <div>
+          <small>LANTERN HALL &nbsp; / &nbsp; DMX WORKSHEET</small>
+          <h1>Patch Lantern</h1>
+          <p>Find a lighting patch that changes the fewest fixture addresses.</p>
+        </div>
+        <svg viewBox="0 0 120 106" aria-hidden="true">
+          <g fill="#97f2c2">
+            <path d="M12 8h30v22H12zM46 11l14-5v26l-14-5z" />
+            <path d="M64 10L118 0v70L64 28z" opacity=".32" />
+            <path
+              d="M4 92h112v7H4zM15 75h14v12H15zm22-17h13v29H37zm22 12h13v17H59zm22-9h13v26H81z"
+            />
+          </g>
+        </svg>
+      </div>
+    </header>
+    <main>
+      <nav id="cases" aria-label="Load a scenario"></nav>
+      <div id="status" role="status" class="metric"></div>
+      <div class="grid">
+        <section>
+          <div class="bar">
+            <h2>Guest fixtures</h2>
+            <button id="reset">Reset</button>
+          </div>
+          <p class="note">
+            Try locking Amber or changing Dawn to Pixel 12. Mode labels include the slot count.
+          </p>
+          <div class="table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fixture</th>
+                  <th>U</th>
+                  <th>Mode</th>
+                  <th>Start</th>
+                  <th>Lock</th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+          <ul id="issues"></ul>
+        </section>
+        <section>
+          <div class="bar">
+            <h2>Proposed call sheet</h2>
+            <button id="print">Print</button>
+          </div>
+          <p class="note">
+            Keep row order within each universe. Minimize moves, then travel in slots.
+          </p>
+          <div id="answer"></div>
+        </section>
+      </div>
+      <section id="map">
+        <div class="bar">
+          <h2>Slot map</h2>
+          <div class="key">
+            <span style="--c: #d2dbdf">House</span><span style="--c: #993443">Conflict</span
+            ><span style="--c: #edf1f3">Free</span>
+          </div>
+        </div>
+        <div id="tracks"></div>
+        <p class="note">
+          Windows show the active house openings. All 512 slots are checked. Changing the requested
+          start may put a fixture outside the view.
+        </p>
+      </section>
+      <details>
+        <summary>Five Knolo queries behind this desk</summary>
+        <p>
+          The worksheet runs the planner on an embedded snapshot. Run <code>npm run verify</code> in
+          the repository to repeat all searches and check the receipts. A receipt checks retrieval
+          integrity. It cannot validate a fixture or a plan.
+        </p>
+        <div id="proof"></div>
+      </details>
+      <footer>
+        Offline rehearsal · Fictional inventory · No console connection · Apache-2.0 · Knolo
+        Challenge #294
+      </footer>
+    </main>
+    <script>
+      // APP
+    </script>
+  </body>
+</html>
