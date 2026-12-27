@@ -1,0 +1,859 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"
+    />
+    <title>Patch Lantern · Lighting desk</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #142839;
+        --line: #cbd3d4;
+        --muted: #4e6372;
+        --paper: #f4f6f4;
+        --mint: #97f2c2;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+      }
+      main,
+      header > div {
+        width: min(1130px, 94%);
+        margin: auto;
+      }
+      header {
+        background: #102536;
+        color: white;
+        padding: 24px 0 30px;
+      }
+      header > div,
+      .bar,
+      .metric,
+      .key {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header svg {
+        width: 112px;
+      }
+      h1 {
+        font-size: clamp(32px, 5vw, 52px);
+        line-height: 1.1;
+        margin: 10px 0;
+        letter-spacing: -2px;
+      }
+      h2 {
+        font-size: 19px;
+        margin: 0;
+        letter-spacing: -0.4px;
+      }
+      p {
+        margin: 5px 0;
+      }
+      header p {
+        color: #cfdae3;
+      }
+      small,
+      code,
+      .tag,
+      .track,
+      .metric strong {
+        font:
+          600 12px/1.5 ui-monospace,
+          monospace;
+        letter-spacing: 0.04em;
+      }
+      small {
+        color: var(--muted);
+      }
+      header small {
+        color: var(--mint);
+        letter-spacing: 0.17em;
+      }
+      nav {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+        padding: 20px 0;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+        padding: 7px 10px;
+        color: inherit;
+        border: 1px solid #bac6ca;
+        border-radius: 6px;
+        background: white;
+      }
+      button,
+      select,
+      input[type='checkbox'] {
+        cursor: pointer;
+      }
+      button:hover,
+      button[aria-pressed='true'] {
+        border-color: #142839;
+        background: #142839;
+        color: white;
+      }
+      button:focus-visible,
+      select:focus-visible,
+      input:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid #2877b7;
+        outline-offset: 2px;
+      }
+      .metric {
+        background: #ffdfae;
+        border-radius: 10px;
+        padding: 15px 20px;
+        margin-bottom: 16px;
+      }
+      .metric.good {
+        background: #b6ecd2;
+      }
+      .metric.hold {
+        background: #ffc0b8;
+      }
+      .metric strong {
+        font-size: 19px;
+      }
+      .metric span {
+        font-size: 15px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1.15fr 1fr;
+        gap: 16px;
+      }
+      section,
+      details {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: white;
+        padding: 20px;
+        min-width: 0;
+      }
+      .note {
+        font-size: 13px;
+        color: var(--muted);
+        margin: 6px 0 16px;
+      }
+      table {
+        border-collapse: collapse;
+        text-align: left;
+        width: 100%;
+        font-size: 14px;
+      }
+      td,
+      th {
+        border-bottom: 1px solid #dee4e6;
+        padding: 9px 4px;
+        white-space: nowrap;
+      }
+      th {
+        font-weight: 500;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      td:last-child {
+        text-align: center;
+      }
+      input[type='number'] {
+        width: 69px;
+      }
+      input[type='checkbox'] {
+        height: 18px;
+        width: 18px;
+        accent-color: var(--ink);
+        vertical-align: middle;
+      }
+      td select {
+        padding: 7px 5px;
+      }
+      td b {
+        border-left: 5px solid var(--c);
+        padding-left: 7px;
+      }
+      .table {
+        overflow: auto;
+        padding: 0 3px 6px;
+      }
+      .tag {
+        color: #146045;
+        background: #def6e9;
+        padding: 4px 6px;
+        border-radius: 4px;
+      }
+      .changed {
+        color: #993811;
+        background: #ffebd8;
+        font-weight: 700;
+      }
+      #issues {
+        font-size: 13px;
+        margin: 15px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+      #issues li {
+        padding: 5px 8px;
+        background: #fff3e2;
+        border-left: 3px solid #d77c23;
+        margin: 4px 0;
+      }
+      #map {
+        margin: 16px 0;
+      }
+      .key {
+        justify-content: start;
+        gap: 18px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .key span:before {
+        content: '';
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        background: var(--c);
+        margin-right: 6px;
+        vertical-align: middle;
+        border-radius: 2px;
+      }
+      .track {
+        display: grid;
+        grid-template-columns: 90px 1fr;
+        align-items: center;
+        gap: 4px;
+        margin-bottom: 4px;
+      }
+      .lane {
+        display: grid;
+        gap: 2px;
+        min-width: 0;
+      }
+      .cell {
+        height: 29px;
+        background: var(--c, #edf1f3);
+        display: grid;
+        place-items: center;
+        border-radius: 3px;
+        overflow: hidden;
+      }
+      .house {
+        background: repeating-linear-gradient(125deg, #d2dbdf 0 3px, #eef2f3 3px 6px);
+      }
+      .overlap {
+        background: #993443;
+        color: white;
+      }
+      .ruler {
+        font-size: 11px;
+        text-align: center;
+        color: var(--muted);
+      }
+      .unit {
+        margin-top: 16px;
+      }
+      code {
+        overflow-wrap: anywhere;
+        letter-spacing: 0;
+      }
+      summary {
+        font-weight: 600;
+        cursor: pointer;
+      }
+      details p {
+        font-size: 13px;
+      }
+      footer {
+        margin: 16px 0 32px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      @media (max-width: 965px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        header svg {
+          display: none;
+        }
+      }
+      @media (max-width: 570px) {
+        section,
+        details {
+          padding: 13px;
+        }
+        td,
+        th {
+          padding: 7px 2px;
+        }
+        td select,
+        input[type='number'] {
+          padding: 7px 2px;
+          font-size: 13px;
+        }
+        input[type='number'] {
+          width: 52px;
+        }
+        td select {
+          max-width: 87px;
+        }
+        .track {
+          grid-template-columns: 68px 1fr;
+          font-size: 11px;
+        }
+        .lane {
+          gap: 1px;
+        }
+        .cell {
+          font-size: 10px;
+        }
+        .ruler {
+          font-size: 9px;
+        }
+        nav button {
+          font-size: 13px;
+        }
+        .metric {
+          padding: 12px;
+        }
+        td b {
+          padding-left: 3px;
+          font-size: 13px;
+        }
+      }
+      @media print {
+        body {
+          background: white;
+        }
+        nav,
+        button,
+        header svg,
+        details {
+          display: none;
+        }
+        header {
+          background: white;
+          color: black;
+          padding: 5px 0;
+        }
+        header small,
+        header p {
+          color: #122;
+        }
+        section {
+          break-inside: avoid;
+        }
+        * {
+          print-color-adjust: exact;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <div>
+          <small>LANTERN HALL &nbsp; / &nbsp; DMX WORKSHEET</small>
+          <h1>Patch Lantern</h1>
+          <p>Find a lighting patch that changes the fewest fixture addresses.</p>
+        </div>
+        <svg viewBox="0 0 120 106" aria-hidden="true">
+          <g fill="#97f2c2">
+            <path d="M12 8h30v22H12zM46 11l14-5v26l-14-5z" />
+            <path d="M64 10L118 0v70L64 28z" opacity=".32" />
+            <path
+              d="M4 92h112v7H4zM15 75h14v12H15zm22-17h13v29H37zm22 12h13v17H59zm22-9h13v26H81z"
+            />
+          </g>
+        </svg>
+      </div>
+    </header>
+    <main>
+      <nav id="cases" aria-label="Load a scenario"></nav>
+      <div id="status" role="status" class="metric"></div>
+      <div class="grid">
+        <section>
+          <div class="bar">
+            <h2>Guest fixtures</h2>
+            <button id="reset">Reset</button>
+          </div>
+          <p class="note">
+            Try locking Amber or changing Dawn to Pixel 12. Mode labels include the slot count.
+          </p>
+          <div class="table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fixture</th>
+                  <th>U</th>
+                  <th>Mode</th>
+                  <th>Start</th>
+                  <th>Lock</th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+          <ul id="issues"></ul>
+        </section>
+        <section>
+          <div class="bar">
+            <h2>Proposed call sheet</h2>
+            <button id="print">Print</button>
+          </div>
+          <p class="note">
+            Keep row order within each universe. Minimize moves, then travel in slots.
+          </p>
+          <div id="answer"></div>
+        </section>
+      </div>
+      <section id="map">
+        <div class="bar">
+          <h2>Slot map</h2>
+          <div class="key">
+            <span style="--c: #d2dbdf">House</span><span style="--c: #993443">Conflict</span
+            ><span style="--c: #edf1f3">Free</span>
+          </div>
+        </div>
+        <div id="tracks"></div>
+        <p class="note">
+          Windows show the active house openings. All 512 slots are checked. Changing the requested
+          start may put a fixture outside the view.
+        </p>
+      </section>
+      <details>
+        <summary>Five Knolo queries behind this desk</summary>
+        <p>
+          The worksheet runs the planner on an embedded snapshot. Run <code>npm run verify</code> in
+          the repository to repeat all searches and check the receipts. A receipt checks retrieval
+          integrity. It cannot validate a fixture or a plan.
+        </p>
+        <div id="proof"></div>
+      </details>
+      <footer>
+        Offline rehearsal · Fictional inventory · No console connection · Apache-2.0 · Knolo
+        Challenge #294
+      </footer>
+    </main>
+    <script>
+      // Pure planning logic shared by the command line and the offline worksheet.
+function requireThat(ok, message) {
+  if (!ok) throw new Error(message)
+}
+
+const integer = (n, max) => Number.isInteger(n) && n >= 1 && n <= max
+const dictionary = (x) => x !== null && typeof x === 'object' && !Array.isArray(x)
+const label = (s) => typeof s === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,31}$/.test(s)
+
+function validateBook(book) {
+  const { venue, modes, slots, cost, order } = book
+  requireThat(
+    slots.first === 1 && slots.last === 512 && slots.sharing === false,
+    'Unsupported slot convention',
+  )
+  requireThat(
+    order.keepOrder === true &&
+      order.atomic === true &&
+      order.allowRepatchAcrossUniverses === false,
+    'Unsupported order rule',
+  )
+  requireThat(
+    JSON.stringify(cost.ranking) === '["moves","distance","earliest"]',
+    'Unsupported repair ranking',
+  )
+  requireThat(
+    dictionary(modes.widths) &&
+      Object.keys(modes.widths).length > 0 &&
+      Object.entries(modes.widths).every(([k, w]) => label(k) && integer(w, slots.last)),
+    'Invalid mode book',
+  )
+  requireThat(dictionary(venue.holds) && Object.keys(venue.holds).length > 0, 'No venue universes')
+  for (const [key, spans] of Object.entries(venue.holds)) {
+    requireThat(
+      /^[1-9]\d{0,3}$/.test(key) &&
+        Array.isArray(spans) &&
+        spans.every(
+          (s) =>
+            Array.isArray(s) && s.length === 2 && integer(s[0], s[1]) && integer(s[1], slots.last),
+        ),
+      'Invalid house hold',
+    )
+  }
+}
+
+function parse(rows, book) {
+  const ids = new Set()
+  requireThat(
+    Array.isArray(rows) && rows.length > 0 && rows.length <= 512,
+    'Supply 1 to 512 fixture rows',
+  )
+  return rows.map((r, i) => {
+    requireThat(
+      dictionary(r) && label(r.id) && !ids.has(r.id),
+      'Invalid or duplicate ID on row ' + (i + 1),
+    )
+    ids.add(r.id)
+    requireThat(
+      Object.keys(r).every((k) => ['id', 'universe', 'mode', 'start', 'locked'].includes(k)),
+      r.id + ' has an unexpected field',
+    )
+    requireThat(typeof r.locked === 'boolean', r.id + ' needs a boolean lock')
+    requireThat(
+      integer(r.universe, 9999) && Object.hasOwn(book.venue.holds, r.universe),
+      r.id + ' uses an unavailable universe',
+    )
+    requireThat(integer(r.start, book.slots.last), r.id + ' needs a start within the universe')
+    requireThat(
+      label(r.mode) && Object.hasOwn(book.modes.widths, r.mode),
+      r.id + ' needs a known mode',
+    )
+    return { ...r, width: book.modes.widths[r.mode] }
+  })
+}
+
+// Solve one ordered group. A state is the first slot we may still use.
+// Each row is one suffix minimum scan. Equal scores favor the earlier start.
+function solve(rows, holds, size) {
+  const blocked = new Uint16Array(size + 1)
+  for (const [lo, hi] of holds) blocked.fill(1, lo, hi + 1)
+  for (let k = 1; k <= size; k++) blocked[k] += blocked[k - 1]
+  const fits = (r, s) =>
+    (!r.locked || s === r.start) &&
+    s + r.width - 1 <= size &&
+    blocked[s + r.width - 1] === blocked[s - 1]
+
+  // Earliest placement leaves the most room for the suffix. If even that
+  // fails, this row ends an impossible prefix, including any earlier locks.
+  let first = 1
+  for (const r of rows) {
+    while (first <= size && !fits(r, first)) first++
+    if (first > size) return { blockedAt: r.id }
+    first += r.width
+  }
+
+  // One move outweighs every possible address change combined.
+  const stride = rows.length * size + 1
+  const choices = rows.map(() => new Uint16Array(size + 2))
+  let tail = new Float64Array(size + 2)
+  for (let i = rows.length - 1; i >= 0; i--) {
+    const row = rows[i]
+    const costs = new Float64Array(size + 2).fill(Infinity)
+    for (let s = size; s >= 1; s--) {
+      costs[s] = costs[s + 1]
+      choices[i][s] = choices[i][s + 1]
+      if (!fits(row, s)) continue
+      const delta = Math.abs(s - row.start)
+      const score = tail[s + row.width] + (delta ? stride + delta : 0)
+      if (score <= costs[s]) {
+        costs[s] = score
+        choices[i][s] = s
+      }
+    }
+    tail = costs
+  }
+  let cursor = 1
+  const starts = rows.map((r, i) => {
+    const start = choices[i][cursor]
+    cursor = start + r.width
+    return start
+  })
+  return { starts }
+}
+
+function inspect(group, holds, last) {
+  const issues = []
+  const end = (r) => r.start + r.width - 1
+  group.forEach((r, i) => {
+    if (end(r) > last) issues.push(r.id + ' ends at ' + end(r) + ' beyond slot ' + last)
+    for (const [lo, hi] of holds) {
+      if (lo <= end(r) && r.start <= hi) issues.push(r.id + ' crosses hold ' + lo + '–' + hi)
+    }
+    if (i && group[i - 1].start > r.start) issues.push(r.id + ' breaks running order')
+    for (const other of group.slice(0, i)) {
+      if (r.start <= end(other) && other.start <= end(r)) {
+        issues.push(other.id + ' and ' + r.id + ' share slot ' + Math.max(r.start, other.start))
+      }
+    }
+  })
+  return issues
+}
+
+function plan(input, book) {
+  validateBook(book)
+  const rows = parse(input, book)
+  const targets = new Map()
+  const issues = []
+  const blockers = []
+  for (const u of new Set(rows.map((r) => r.universe))) {
+    const group = rows.filter((r) => r.universe === u)
+    const holds = book.venue.holds[u]
+    issues.push(...inspect(group, holds, book.slots.last).map((s) => 'U' + u + ' · ' + s))
+    const result = solve(group, holds, book.slots.last)
+    if (result.blockedAt) blockers.push({ universe: u, blockedAt: result.blockedAt })
+    else group.forEach((r, i) => targets.set(r.id, result.starts[i]))
+  }
+  if (blockers.length) return { status: 'HOLD', issues, blockers, rows, sheet: null }
+  const sheet = rows.map((r) => ({ ...r, start: targets.get(r.id) }))
+  const deltas = rows.map((r, i) => Math.abs(r.start - sheet[i].start))
+  const moves = deltas.filter(Boolean).length
+  return {
+    status: moves ? 'REPATCH' : 'CLEAR',
+    issues,
+    rows,
+    sheet,
+    moves,
+    distance: deltas.reduce((a, b) => a + b, 0),
+  }
+}
+
+const review = {"book":{"venue":{"kind":"venue","holds":{"1":[[9,12],[29,512]],"2":[[1,500]]}},"modes":{"kind":"modes","widths":{"halo-compact":8,"halo-pixel":12,"iris":4,"pinspot":1,"strip":16}},"slots":{"kind":"slots","first":1,"last":512,"sharing":false},"cost":{"kind":"cost","ranking":["moves","distance","earliest"]},"order":{"kind":"order","keepOrder":true,"allowRepatchAcrossUniverses":false,"atomic":true}},"pin":{"sha256":"b5bd374a5568a86dca8d2f1166907e9c59f8903872440bf962f174c6520bbf3a","stateRoot":"sha256-87a0571118297e9ecd59f8d7448ca14bc79da83d6a38e46e9e491f4723379263"},"refs":{"venue":{"query":"LanternVenue","objectId":"sha256-555f8df78d321abad5a8730eb4326204939aa87b25ad80f88f2d172f8f93e41f","bundleSha256":"sha256-135f25c234c1eacb9f22d0ccb52085a659c11a187296a286f36102da3c34bf5a"},"modes":{"query":"LanternModes","objectId":"sha256-07b8f5c99fbe4f64730011ecc928c3d90de9825e316e47d5d5a4bed99d3be1bd","bundleSha256":"sha256-769baf397c24abfc4822f186bf9facaf148304cca07f9d879e1b63844490f3de"},"slots":{"query":"LanternSlots","objectId":"sha256-a51dc7c4e7fbc7a6bd37f3f5870b062610b4676c02a6969cccec779a4e8eb816","bundleSha256":"sha256-2d46f209acbe4e12868d3f24aecad93552cb56e990097e571160f74519ec696f"},"cost":{"query":"LanternCost","objectId":"sha256-6a64d19d0828ac55bc332128bdea64093cef4a7763e7f97d7619fbc768098fa2","bundleSha256":"sha256-20dc7e1be6117db2e9c255d81441eb41a412ff1cc5368b9ae42197a9d098cac7"},"order":{"query":"LanternOrder","objectId":"sha256-f5d772e3d7cc2609626950984b13fa0bca2d26dd9f7bac871a2ebd81d7c6d0e2","bundleSha256":"sha256-c1f6703e0fb25d29a2b45d1e0d4976c01f53d4c1943b8e50b57a3763b30a178a"}},"cases":{"tour":[{"id":"Amber","universe":1,"mode":"halo-compact","start":11,"locked":false},{"id":"Blue","universe":1,"mode":"iris","start":13,"locked":false},{"id":"Cove","universe":1,"mode":"iris","start":25,"locked":true},{"id":"Dawn","universe":2,"mode":"halo-compact","start":505,"locked":false}],"wide":[{"id":"Amber","universe":1,"mode":"halo-compact","start":11,"locked":false},{"id":"Blue","universe":1,"mode":"iris","start":13,"locked":false},{"id":"Cove","universe":1,"mode":"iris","start":25,"locked":true},{"id":"Dawn","universe":2,"mode":"halo-pixel","start":505,"locked":false}],"lock":[{"id":"Amber","universe":1,"mode":"halo-compact","start":11,"locked":true},{"id":"Blue","universe":1,"mode":"iris","start":13,"locked":false},{"id":"Cove","universe":1,"mode":"iris","start":25,"locked":true},{"id":"Dawn","universe":2,"mode":"halo-compact","start":505,"locked":false}],"jam":[{"id":"Amber","universe":1,"mode":"halo-compact","start":11,"locked":false},{"id":"Blue","universe":1,"mode":"halo-pixel","start":13,"locked":false},{"id":"Cove","universe":1,"mode":"iris","start":21,"locked":true},{"id":"Dawn","universe":2,"mode":"halo-compact","start":505,"locked":false}],"clean":[{"id":"Amber","universe":1,"mode":"halo-compact","start":1,"locked":false},{"id":"Blue","universe":1,"mode":"iris","start":13,"locked":false},{"id":"Cove","universe":1,"mode":"iris","start":25,"locked":true},{"id":"Dawn","universe":2,"mode":"halo-compact","start":505,"locked":false}]}}
+// Injected into the worksheet by src/render.js together with plan() and review.
+const { book, cases, pin, refs } = review
+const byId = (id) => document.getElementById(id)
+const names = {
+  tour: '01  Changeover',
+  wide: '02  Wider mode',
+  lock: '03  Locked',
+  jam: '04  No room',
+  clean: '05  Ready',
+}
+const colors = ['#f1bd63', '#81c3ff', '#a5e1c3', '#ccb4ef']
+const spans = (r) => r.start + '–' + (r.start + r.width - 1)
+let scenario
+let draft
+function paintMap(result) {
+  const lanes = [
+    [1, 1, 28],
+    [2, 497, 512],
+  ]
+  const groups = [
+    ['Request', result.rows],
+    ['Proposed', result.sheet],
+  ]
+  byId('tracks').innerHTML = lanes
+    .map(([u, lo, hi]) => {
+      const slots = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i)
+      const lane = (label, cells) =>
+        '<div class="track"><span>' +
+        label +
+        '</span>' +
+        '<div class="lane" style="grid-template-columns:repeat(' +
+        slots.length +
+        ',1fr)">' +
+        cells.join('') +
+        '</div></div>'
+      const numbers = slots.map(
+        (k) => '<div class="ruler">' + (k === lo || k % 4 === 0 ? k : '') + '</div>',
+      )
+      return (
+        '<div class="unit">' +
+        lane('U' + u, numbers) +
+        groups
+          .filter(([, rows]) => rows)
+          .map(([name, rows]) =>
+            lane(
+              name,
+              slots.map((k) => {
+                const ids = rows.filter(
+                  (r) => r.universe === u && r.start <= k && k < r.start + r.width,
+                )
+                const house = book.venue.holds[u].some(([a, b]) => k >= a && k <= b)
+                const conflict = ids.length + Number(house) > 1
+                const style = conflict ? 'overlap' : house ? 'house' : ''
+                const title = [k, ...(house ? ['house'] : []), ...ids.map((r) => r.id)].join(' · ')
+                const color = ids.length ? colors[rows.indexOf(ids[0])] : '#edf1f3'
+                return (
+                  '<div class="cell ' +
+                  style +
+                  '" title="' +
+                  title +
+                  '" style="--c:' +
+                  color +
+                  '">' +
+                  (conflict ? '×' : (ids[0]?.id[0] ?? '')) +
+                  '</div>'
+                )
+              }),
+            ),
+          )
+          .join('') +
+        '</div>'
+      )
+    })
+    .join('')
+}
+function update() {
+  const status = byId('status')
+  byId('tracks').replaceChildren()
+  byId('issues').replaceChildren()
+  byId('answer').replaceChildren()
+  byId('print').disabled = true
+  const dirty = JSON.stringify(cases[scenario]) !== JSON.stringify(draft)
+  for (const b of byId('cases').children)
+    b.setAttribute('aria-pressed', !dirty && b.value === scenario)
+  let r
+  try {
+    r = plan(draft, book)
+  } catch (e) {
+    status.className = 'metric hold'
+    status.textContent = e.message
+    return
+  }
+  byId('issues').innerHTML = r.issues.map((s) => '<li>' + s + '</li>').join('')
+  paintMap(r)
+  status.className = 'metric ' + (r.moves === 0 ? 'good' : !r.sheet ? 'hold' : '')
+  status.innerHTML =
+    '<strong>' +
+    r.status +
+    '</strong><span>' +
+    (r.sheet
+      ? r.moves +
+        (r.moves === 1 ? ' move' : ' moves') +
+        ' &nbsp; / &nbsp; ' +
+        r.distance +
+        ' slots of travel'
+      : 'No complete layout fits the current constraints') +
+    '</span>'
+  if (!r.sheet) {
+    byId('answer').innerHTML =
+      r.blockers
+        .map(
+          (b) =>
+            '<p><b>U' +
+            b.universe +
+            ' · ' +
+            b.blockedAt +
+            '</b> cannot fit even with every preceding fixture placed as early as possible.</p>',
+        )
+        .join('') + '<p>Review the row order, modes and locks before issuing a sheet.</p>'
+    return
+  }
+  byId('print').disabled = false
+  byId('answer').innerHTML =
+    '<div class="table"><table><thead><tr><th>ID</th><th>U</th><th>Requested</th><th>Proposed</th><th>Action</th></tr></thead><tbody>' +
+    r.sheet
+      .map((row, i) => {
+        const move = row.start !== r.rows[i].start
+        return (
+          '<tr><td>' +
+          row.id +
+          '</td><td>' +
+          row.universe +
+          '</td><td>' +
+          spans(r.rows[i]) +
+          '</td><td>' +
+          spans(row) +
+          '</td><td><span class="tag ' +
+          (move ? 'changed' : '') +
+          '">' +
+          (move ? 'SET ' + row.start : row.locked ? 'LOCK' : 'KEEP') +
+          '</span></td></tr>'
+        )
+      })
+      .join('') +
+    '</tbody></table></div>'
+  if (!dirty && scenario === 'tour') {
+    const tip = document.createElement('p')
+    tip.textContent =
+      'Why slot 1? Starting Amber at 13 would push Blue to 21. Starting at 1 leaves all three other fixtures alone.'
+    byId('answer').append(tip)
+  }
+}
+function load(name) {
+  scenario = name
+  draft = structuredClone(cases[name])
+  byId('rows').innerHTML = draft
+    .map((r, i) => {
+      const modeLabel = (v) =>
+        ({
+          'halo-compact': 'Compact',
+          'halo-pixel': 'Pixel',
+          iris: 'Iris',
+          pinspot: 'Pin',
+          strip: 'Strip',
+        })[v] ?? v
+      const field = (k) =>
+        ' data-row="' + i + '" data-key="' + k + '" aria-label="' + r.id + ' ' + k + '"'
+      const select = (key, values) =>
+        '<select' +
+        field(key) +
+        '>' +
+        values
+          .map(
+            (v) =>
+              '<option ' +
+              (String(r[key]) === v ? 'selected' : '') +
+              ' value="' +
+              v +
+              '">' +
+              (key === 'mode' ? modeLabel(v) + ' ' + book.modes.widths[v] : v) +
+              '</option>',
+          )
+          .join('') +
+        '</select>'
+      return (
+        '<tr><td><b style="--c:' +
+        colors[i] +
+        '">' +
+        r.id +
+        '</b></td><td>' +
+        select('universe', Object.keys(book.venue.holds)) +
+        '</td><td>' +
+        select('mode', Object.keys(book.modes.widths)) +
+        '</td><td><input type="number" min="1" max="512" value="' +
+        r.start +
+        '"' +
+        field('start') +
+        '></td><td><input type="checkbox" ' +
+        (r.locked ? 'checked' : '') +
+        field('locked') +
+        '></td></tr>'
+      )
+    })
+    .join('')
+  update()
+}
+byId('cases').innerHTML = Object.entries(names)
+  .map(([k, n]) => '<button value="' + k + '">' + n + '</button>')
+  .join('')
+byId('cases').onclick = (e) => {
+  if (e.target.tagName === 'BUTTON') load(e.target.value)
+}
+byId('rows').oninput = (e) => {
+  const el = e.target
+  const { row, key } = el.dataset
+  draft[row][key] = key === 'locked' ? el.checked : key === 'mode' ? el.value : Number(el.value)
+  update()
+}
+byId('reset').onclick = () => load(scenario)
+byId('print').onclick = () => window.print()
+byId('proof').textContent = 'Image SHA-256 · ' + pin.sha256
+for (const [kind, ref] of Object.entries(refs)) {
+  const line = document.createElement('p')
+  line.textContent = ref.query + ' · ' + JSON.stringify(book[kind]) + ' · ' + ref.bundleSha256
+  byId('proof').append(line)
+}
+byId('proof').style.overflowWrap = 'anywhere'
+load('tour')
+
+    </script>
+  </body>
+</html>
